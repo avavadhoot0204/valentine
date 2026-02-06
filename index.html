@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Will You Be My Valentine? 💘</title>
+
+  <style>
+    :root { --pad: 18px; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 20% 10%, #ffd7e8 0%, #fff 45%, #ffe9f2 100%);
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .card{
+      width: min(520px, 92vw);
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(255, 120, 170, .25);
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.08);
+      padding: 28px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1{ margin: 0 0 10px; font-size: clamp(28px, 4vw, 42px); }
+    p{ margin: 0 0 18px; opacity: .85; }
+    .name { font-weight: 700; }
+
+    .btns{
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    button{
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transform: translateZ(0);
+      transition: transform .12s ease, filter .12s ease;
+      font-size: 16px;
+    }
+    button:active{ transform: scale(.98); }
+
+    #yes{
+      background: linear-gradient(135deg, #ff3d7f, #ff7aa8);
+      color: white;
+      box-shadow: 0 10px 22px rgba(255, 61, 127, .25);
+    }
+    #no{
+      background: white;
+      color: #ff3d7f;
+      border: 2px solid rgba(255, 61, 127, .35);
+    }
+    #yes:hover{ filter: brightness(1.03); }
+    #no:hover{ filter: brightness(.98); }
+
+    .tiny{ font-size: 12px; opacity: .6; margin-top: 14px; }
+
+    /* floating hearts */
+    .heart {
+      position: absolute;
+      width: 14px; height: 14px;
+      background: #ff3d7f;
+      transform: rotate(45deg);
+      opacity: .18;
+      border-radius: 3px;
+      animation: floatUp linear forwards;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .heart::before,.heart::after{
+      content:"";
+      position:absolute;
+      width:14px;height:14px;
+      background:#ff3d7f;
+      border-radius:50%;
+    }
+    .heart::before{ left:-7px; top:0; }
+    .heart::after{ left:0; top:-7px; }
+    @keyframes floatUp{
+      from { transform: translateY(30px) rotate(45deg); }
+      to   { transform: translateY(-120vh) rotate(45deg); }
+    }
+
+    /* modal */
+    .overlay{
+      position: fixed; inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(0,0,0,.25);
+      z-index: 10;
+      padding: 16px;
+    }
+    .modal{
+      width: min(560px, 94vw);
+      background: white;
+      border-radius: 24px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .modal h2{ margin: 0 0 8px; font-size: 34px; }
+    .modal p{ margin: 0 0 16px; }
+    .modal .actions{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .secondary{
+      background: #fff;
+      color: #ff3d7f;
+      border: 2px solid rgba(255, 61, 127, .35);
+    }
+
+    /* =========================================================
+       YOUR REQUESTED CSS (Background collage + Stickers)
+       ========================================================= */
+
+    /* --- Background collage --- */
+    .bg-collage{
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-img{
+      position: absolute;
+      width: min(520px, 65vw);
+      height: auto;
+      opacity: 0.18;
+      filter: blur(1px) saturate(1.15);
+      transform: rotate(-6deg);
+    }
+    .bg-img.a{ left: -40px; top: -30px; }
+    .bg-img.b{ right: -50px; top: 20vh; transform: rotate(8deg); }
+    .bg-img.c{ left: 10vw; bottom: -60px; transform: rotate(4deg); }
+
+    /* --- Cute Valentine stickers --- */
+    .stickers{
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sticker{
+      position: absolute;
+      width: 90px;
+      opacity: 0.75;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.10));
+      animation: bob 4s ease-in-out infinite;
+    }
+    @keyframes bob{
+      0%,100%{ transform: translateY(0) rotate(-2deg); }
+      50%{ transform: translateY(-10px) rotate(2deg); }
+    }
+    .s1{ left: 6vw; top: 10vh; }
+    .s2{ right: 7vw; top: 14vh; animation-duration: 4.6s; }
+    .s3{ left: 10vw; bottom: 10vh; animation-duration: 5.2s; }
+    .s4{ right: 10vw; bottom: 12vh; animation-duration: 4.2s; }
+
+    /* ensure card stays above */
+    .card{ z-index: 2; position: relative; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background collage images (UPLOAD these files into your repo) -->
+  <!-- Put them in: /assets/val1.jpg /assets/val2.jpg /assets/val3.jpg -->
+  <div class="bg-collage" aria-hidden="true">
+    <img src="assets/val1.jpg" class="bg-img a" alt="">
+    <img src="assets/val2.jpg" class="bg-img b" alt="">
+    <img src="assets/val3.jpg" class="bg-img c" alt="">
+  </div>
+
+  <!-- Valentine stickers (UPLOAD these files into your repo) -->
+  <!-- Put them in: /assets/rose.png /assets/teddy.png /assets/choco.png /assets/heart.png -->
+  <div class="stickers" aria-hidden="true">
+    <img src="assets/rose.png" class="sticker s1" alt="">
+    <img src="assets/teddy.png" class="sticker s2" alt="">
+    <img src="assets/choco.png" class="sticker s3" alt="">
+    <img src="assets/heart.png" class="sticker s4" alt="">
+  </div>
+
+  <div class="card">
+    <h1>Will you be my Valentine? 💘</h1>
+    <p>Hey <span class="name" id="herName">Love</span>, I made this just for you.</p>
+
+    <div class="btns">
+      <button id="yes">Yes 🥰</button>
+      <button id="no" aria-label="No">No 🙃</button>
+    </div>
+
+    <div class="tiny">Tip: Try clicking “No” 😄</div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2>Yayyy!! 🎉💖</h2>
+      <p id="yesMsg">Date locked in. You just made me the happiest person 😍</p>
+      <div class="actions">
+        <button id="confetti">More confetti ✨</button>
+        <button class="secondary" id="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ------------------ PERSONALIZE ------------------ */
+    const HER_NAME = "Aishwarya"; // Change if needed
+    const YES_MESSAGE = "Dinner + dessert + long walk… and I’m yours 💕";
+
+    /* ------------------ SET TEXT ------------------ */
+    document.getElementById("herName").textContent = HER_NAME;
+    document.getElementById("yesMsg").textContent = YES_MESSAGE;
+
+    const yesBtn = document.getElementById("yes");
+    const noBtn  = document.getElementById("no");
+    const overlay = document.getElementById("overlay");
+
+    /* ------------------ NO BUTTON: IMPOSSIBLE TO CLICK ------------------ */
+    let tries = 0;
+
+    const noTexts = [
+      "No 🙃",
+      "Are you sure? 😳",
+      "Really?? 🥺",
+      "Pls? 👉👈",
+      "I made this for you 😭",
+      "Okay okayyy 😤",
+      "You’re too cute 😘",
+      "Just click Yes 😍"
+    ];
+
+    function moveNoButton() {
+      const pad = 20;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const rect = noBtn.getBoundingClientRect();
+      const maxX = vw - rect.width - pad;
+      const maxY = vh - rect.height - pad;
+
+      const x = Math.max(pad, Math.random() * maxX);
+      const y = Math.max(pad, Math.random() * maxY);
+
+      noBtn.style.position = "fixed";
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+      noBtn.style.zIndex = 5;
+    }
+
+    function dodgeNo(e) {
+      if (e) e.preventDefault();
+
+      tries++;
+      noBtn.textContent = noTexts[Math.min(tries, noTexts.length - 1)];
+
+      // grow YES button a bit each time
+      yesBtn.style.transform = `scale(${1 + Math.min(tries, 7) * 0.07})`;
+
+      moveNoButton();
+      burstHearts(10);
+    }
+
+    // Desktop: dodge instantly
+    noBtn.addEventListener("mouseenter", dodgeNo);
+    noBtn.addEventListener("mousemove", dodgeNo);
+
+    // Block clicking completely
+    noBtn.addEventListener("mousedown", dodgeNo);
+    noBtn.addEventListener("click", dodgeNo);
+
+    // Mobile: dodge on touch
+    noBtn.addEventListener("touchstart", (e) => dodgeNo(e), { passive: false });
+
+    // Dodge when cursor gets close (makes it extra hard)
+    document.addEventListener("mousemove", (e) => {
+      const r = noBtn.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top  + r.height / 2;
+
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+
+      if (Math.hypot(dx, dy) < 120) {
+        dodgeNo(e);
+      }
+    });
+
+    /* ------------------ YES BUTTON ------------------ */
+    yesBtn.addEventListener("click", () => {
+      overlay.style.display = "grid";
+      confetti(160);
+      burstHearts(25);
+    });
+
+    document.getElementById("close").addEventListener("click", () => {
+      overlay.style.display = "none";
+    });
+
+    document.getElementById("confetti").addEventListener("click", () => {
+      confetti(200);
+      burstHearts(18);
+    });
+
+    /* ------------------ FLOATING HEARTS BACKGROUND ------------------ */
+    function spawnFloatingHeart() {
+      const h = document.createElement("div");
+      h.className = "heart";
+
+      const size = 10 + Math.random() * 18;
+      h.style.width = h.style.height = size + "px";
+      h.style.left = (Math.random() * 100) + "vw";
+      h.style.bottom = "-30px";
+      h.style.opacity = 0.10 + Math.random() * 0.25;
+      h.style.animationDuration = (6 + Math.random() * 8) + "s";
+
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 16000);
+    }
+    setInterval(spawnFloatingHeart, 450);
+
+    /* ------------------ HEART BURST ------------------ */
+    function burstHearts(n) {
+      for (let i = 0; i < n; i++) {
+        const h = document.createElement("div");
+        h.className = "heart";
+
+        const size = 10 + Math.random() * 14;
+        h.style.width = h.style.height = size + "px";
+        h.style.left = (45 + Math.random() * 10) + "vw";
+        h.style.top  = (45 + Math.random() * 10) + "vh";
+        h.style.opacity = 0.25 + Math.random() * 0.35;
+        h.style.animationDuration = (2.8 + Math.random() * 2.2) + "s";
+
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 7000);
+      }
+    }
+
+    /* ------------------ CONFETTI (NO LIBS) ------------------ */
+    function confetti(count) {
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("div");
+
+        p.style.position = "fixed";
+        p.style.left = (Math.random() * 100) + "vw";
+        p.style.top = "-10px";
+        p.style.width = (6 + Math.random() * 6) + "px";
+        p.style.height = (10 + Math.random() * 12) + "px";
+        p.style.background = `hsl(${Math.random() * 360}, 90%, 65%)`;
+        p.style.borderRadius = "3px";
+        p.style.opacity = "0.9";
+        p.style.zIndex = "20";
+        p.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+        document.body.appendChild(p);
+
+        const fall = 60 + Math.random() * 70; // vh
+        const drift = (Math.random() * 40 - 20); // vw
+
+        p.animate(
+          [
+            { transform: p.style.transform, top: "-10px", left: p.style.left, opacity: 1 },
+            { transform: `rotate(${Math.random() * 720}deg)`, top: fall + "vh", left: `calc(${p.style.left} + ${drift}vw)`, opacity: 0.9 }
+          ],
+          { duration: 1800 + Math.random() * 1200, easing: "ease-out" }
+        );
+
+        setTimeout(() => p.remove(), 3200);
+      }
+    }
+  </script>
+</body>
+</html>
